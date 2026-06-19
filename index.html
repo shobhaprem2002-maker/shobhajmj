@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>MCQ Quiz with Email Result & Certificate</title>
+
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+
+(function () {
+
+    // EMAILJS PUBLIC KEY
+    emailjs.init("2Wf-j8qj9zLwWEBT6");
+
+})();
+
+</script>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    background:#eef2f3;
+    text-align:center;
+    padding:30px;
+}
+
+.box,
+.certificate{
+    background:lightpink;
+    width:450px;
+    margin:auto;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+
+input{
+    width:90%;
+    padding:10px;
+    font-size:16px;
+    margin:10px 0;
+}
+
+button{
+    padding:10px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    color:white;
+}
+
+.start-btn{
+    background:#27ae60;
+}
+
+.options button{
+    display:block;
+    width:100%;
+    margin:8px 0;
+    background:#3498db;
+}
+
+.options button:hover{
+    background:#2980b9;
+}
+
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:15px;
+    font-weight:bold;
+}
+
+.certificate{
+    display:none;
+    background:#fff8dc;
+    border:5px solid #cfa500;
+}
+
+@media print{
+    button{
+        display:none;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- START SCREEN -->
+
+<div class="box" id="startBox">
+
+    <h1>📝 OOPs in Java Quiz</h1>
+
+    <!-- STUDENT NAME -->
+
+    <input
+        type="text"
+        id="studentName"
+        placeholder="Enter Student Name"
+    />
+
+    <!-- STUDENT EMAIL -->
+
+    <input
+        type="email"
+        id="studentEmail"
+        placeholder="Enter Student Email"
+        required
+    />
+
+    <button class="start-btn" onclick="startQuiz()">
+        Start Quiz
+    </button>
+
+</div>
+
+<!-- QUIZ SCREEN -->
+
+<div class="box" id="quizBox" style="display:none;">
+
+    <div class="top-bar">
+
+        <span>
+            ⏱ Time:
+            <span id="time">360</span>s
+        </span>
+
+        <span>
+            Score:
+            <span id="score">0</span>
+        </span>
+
+    </div>
+
+    <h2 id="question"></h2>
+
+    <div class="options">
+
+        <button id="opt0" onclick="checkAnswer(0)"></button>
+
+        <button id="opt1" onclick="checkAnswer(1)"></button>
+
+        <button id="opt2" onclick="checkAnswer(2)"></button>
+
+        <button id="opt3" onclick="checkAnswer(3)"></button>
+
+    </div>
+
+</div>
+
+<!-- CERTIFICATE -->
+
+<div class="certificate" id="certificate">
+
+    <h1>ST CHARLES HIGH SCHOOL</h1>
+
+    <h2>🎓 Certificate of Achievement 🎓</h2>
+
+    <p>This is to certify that</p>
+
+    <h2 id="certName"></h2>
+
+    <p>has successfully completed the MCQ Quiz</p>
+
+    <h3>
+        Score:
+        <span id="finalScore"></span>
+    </h3>
+
+    <p>
+        Date:
+        <span id="date"></span>
+    </p>
+
+    <button onclick="window.print()">
+        🖨 Print Certificate
+    </button>
+
+</div>
+
+<script>
+
+// ================= QUESTIONS =================
+
+let questions = [
+
+{
+q:"The Ascii code for C is?",
+options:[
+"66",
+"67",
+"65",
+"32"
+],
+answer:1
+},
+
+{
+q:"Given that: int x,m=2000; byte b1=-40,b2; short y; long n; Which of the following assignment statements will evaluate correctly? a)x=m*b1; b)y=m*b1; c) n=m*3L; d)x=m*3L",
+options:[
+"a",
+"b & c",
+"a & c",
+"d & b"
+],
+answer:2
+},
+
+{
+
+q:"Which of the following is not a token?",
+options:[
+"a) keywords",
+"b) Identifiers",
+"c) statement",
+"d) operators"
+],
+answer:2
+},
+
+{
+q:"Which of the following is a primitive data type in Java?",
+options:[
+"a) array",
+"b) class",
+"c) byte",
+"d) Character"
+],
+answer:2
+},
+
+{
+q:"Smallest individual unit in a program is called______?",
+options:[
+"tokens",
+"variables",
+"identifier",
+"seprators"
+],
+answer:0
+},
+
+{
+q:"ch+=2 is equivalent to?",
+options:[
+"ch=ch+2",
+"ch+2",
+"ch=+2",
+"none of the above"
+],
+answer:0
+},
+
+{
+q:"How many bytes a char data type occupies in the memory",
+options:[
+"2",
+"8",
+"4",
+"16"
+],
+answer:0
+},
+
+{
+q:"Which of the following is a non-primitive data type?",
+options:[
+"int",
+"double",
+"char",
+"String"
+],
+answer:3
+},
+
+{
+q:"Which of the following is non-numeric data type?",
+options:[
+"boolean",
+"int",
+"float",
+"double"
+],
+answer:0
+},
+{
+q:"Which of the following ASCII code range is applicable for lowercase letters?",
+options:[
+"65-90",
+"90-115",
+"97-122",
+"95-100"
+],
+answer:2
+}
+
+];
+
+// ================= VARIABLES =================
+
+let index = 0;
+
+let score = 0;
+
+let time = 360;
+
+let timer;
+
+let student = "";
+
+let studentEmail = "";
+
+// ================= START QUIZ =================
+
+function startQuiz(){
+
+    student =
+    document.getElementById("studentName").value.trim();
+
+    studentEmail =
+    document.getElementById("studentEmail").value.trim();
+
+    // ================= NAME VALIDATION =================
+
+    if(student === ""){
+
+        alert("Please enter student name");
+
+        return;
+
+    }
+
+    // ================= EMAIL VALIDATION =================
+
+    if(studentEmail === ""){
+
+        alert("Please enter student email");
+
+        return;
+
+    }
+
+    // VALID EMAIL FORMAT
+
+    let emailPattern =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if(!emailPattern.test(studentEmail)){
+
+        alert("Please enter a valid email address");
+
+        return;
+
+    }
+
+    // ================= START QUIZ =================
+
+    document.getElementById("startBox").style.display = "none";
+
+    document.getElementById("quizBox").style.display = "block";
+
+    loadQuestion();
+
+    timer = setInterval(function(){
+
+        time--;
+
+        document.getElementById("time").innerText = time;
+
+        if(time <= 0){
+
+            endQuiz();
+
+        }
+
+    },1000);
+
+}
+
+// ================= LOAD QUESTION =================
+
+function loadQuestion(){
+
+    let q = questions[index];
+
+    document.getElementById("question").innerText = q.q;
+
+    q.options.forEach((opt,i)=>{
+
+        document.getElementById("opt"+i).innerText = opt;
+
+    });
+
+}
+
+// ================= CHECK ANSWER =================
+
+function checkAnswer(choice){
+
+    if(choice === questions[index].answer){
+
+        score++;
+
+        document.getElementById("score").innerText = score;
+
+    }
+
+    index++;
+
+    if(index < questions.length){
+
+        loadQuestion();
+
+    }
+    else{
+
+        endQuiz();
+
+    }
+
+}
+
+// ================= END QUIZ =================
+
+function endQuiz(){
+
+    clearInterval(timer);
+
+    document.getElementById("quizBox").style.display = "none";
+
+    document.getElementById("certificate").style.display = "block";
+
+    document.getElementById("certName").innerText = student;
+
+    document.getElementById("finalScore").innerText =
+    score + " / " + questions.length;
+
+    document.getElementById("date").innerText =
+    new Date().toLocaleDateString();
+
+    // ================= SEND EMAIL =================
+
+    emailjs.send(
+
+        "service_y6dxfyf",
+        "template_rqmqkn9",
+
+        {
+            student_name: student,
+
+            student_email: studentEmail,
+
+            // REPLACE WITH YOUR EMAIL
+            teacher_email: "yourgmail@gmail.com",
+
+            score: score + "/" + questions.length,
+
+            total_questions: questions.length,
+
+            exam_date: new Date().toLocaleDateString()
+        }
+
+    )
+
+    .then(function(response){
+
+        console.log("SUCCESS!", response.status, response.text);
+
+        alert("Quiz result sent successfully!");
+
+    })
+
+    .catch(function(error){
+
+        console.log("FAILED...", error);
+
+        alert("Email sending failed.");
+
+    });
+
+}
+
+</script>
+
+</body>
+
+</html>
